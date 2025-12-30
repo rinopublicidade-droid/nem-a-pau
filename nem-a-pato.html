@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nem a Pato! — Trivia & Blefe (80 cartas)</title>
+  <style>
+    :root{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      --bg1:#0b0f17;
+      --bg2:#0e1630;
+      --card:#101a2b;
+      --stroke: rgba(255,255,255,.10);
+      --text:#f3f6ff;
+      --muted: rgba(243,246,255,.75);
+      --radius: 24px;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --shadow-soft: 0 12px 30px rgba(0,0,0,.25);
+    }
+
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255,210,90,.15), transparent 55%),
+        radial-gradient(900px 700px at 80% 20%, rgba(90,200,255,.14), transparent 55%),
+        radial-gradient(900px 700px at 60% 90%, rgba(170,120,255,.13), transparent 55%),
+        linear-gradient(180deg, var(--bg2), var(--bg1));
+      min-height: 100vh;
+    }
+
+    .wrap{ max-width: 980px; margin:0 auto; padding: 22px; }
+    .top{
+      display:flex; justify-content:space-between; align-items:flex-start;
+      gap: 14px; flex-wrap:wrap; margin-bottom: 14px;
+    }
+    h1{ margin:0; font-size: 22px; letter-spacing:.2px; display:flex; align-items:center; gap:10px; }
+    .dot{
+      width: 14px; height: 14px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,206,86,.95), rgba(54,162,235,.95));
+      border: 1px solid rgba(255,255,255,.25);
+      display:inline-block;
+    }
+    .sub{ margin-top:6px; color: var(--muted); font-size: 13px; line-height:1.35; max-width: 720px; }
+
+    .panel{
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-soft);
+      display:flex; align-items:center; gap: 10px; flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 8px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--stroke);
+      font-size: 13px;
+      user-select:none;
+    }
+    .pill b{ font-weight: 900; }
+
+    .stage{ perspective: 1200px; width: 100%; }
+    .card3d{
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .55s cubic-bezier(.2,.7,.2,1);
+      border-radius: var(--radius);
+    }
+    .card3d.flipping{ transform: rotateY(180deg); }
+    .face{
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .front{
+      background:
+        radial-gradient(1000px 700px at 10% 0%, rgba(255,255,255,.08), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.06), transparent 35%),
+        var(--card);
+      padding: 18px;
+      position: relative;
+      min-height: 360px;
+    }
+    .front::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.025), rgba(255,255,255,.025) 2px, transparent 2px, transparent 6px),
+        radial-gradient(600px 400px at 80% 20%, rgba(255,255,255,.04), transparent 55%),
+        radial-gradient(700px 500px at 20% 90%, rgba(255,255,255,.03), transparent 60%);
+      opacity: .7;
+      pointer-events:none;
+      mix-blend-mode: overlay;
+    }
+    .front > *{ position: relative; z-index: 1; }
+
+    .back{
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(900px 700px at 30% 20%, rgba(255,255,255,.10), transparent 55%),
+        linear-gradient(135deg, rgba(255,206,86,.18), rgba(153,102,255,.14)),
+        #0f1b33;
+      display:flex; align-items:center; justify-content:center;
+      min-height: 360px; padding: 22px;
+      position:absolute; inset:0;
+    }
+    .backMark{ text-align:center; user-select:none; max-width: 520px; }
+    .backMark .big{ font-size: 28px; font-weight: 1000; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .backMark .small{ font-size: 13px; color: rgba(243,246,255,.78); line-height:1.4; }
+
+    .meta{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom: 12px; }
+
+    .qBox{
+      margin-top: 6px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .qTitle{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+    .category{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      opacity: .9;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      user-select:none;
+    }
+    .question{
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .unit{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .answer{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(90, 200, 255, .10);
+      border: 1px solid rgba(90, 200, 255, .22);
+      display:none;
+    }
+    .answer strong{ font-size: 14px; }
+    .answerVal{
+      font-size: 18px; font-weight: 1000; letter-spacing:.2px;
+    }
+
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 16px; }
+    button{
+      cursor:pointer;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.09);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      backdrop-filter: blur(6px);
+      transition: transform .06s ease, background .2s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(255,255,255,.13); }
+    button:active{ transform: translateY(1px); }
+    .danger{
+      background: rgba(255, 90, 90, .14);
+      border-color: rgba(255,90,90,.35);
+    }
+    .danger:hover{ background: rgba(255, 90, 90, .18); }
+    .good{
+      background: rgba(90, 255, 190, .12);
+      border-color: rgba(90,255,190,.22);
+    }
+    .good:hover{ background: rgba(90, 255, 190, .16); }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top: 10px; }
+    label.pill{ gap:10px; cursor:pointer; }
+    input[type="checkbox"]{ transform: scale(1.1); cursor:pointer; }
+
+    .hint{ color: var(--muted); font-size: 13px; margin-top: 10px; line-height:1.35; }
+
+    .mini{
+      font-size: 12px;
+      color: rgba(243,246,255,.78);
+    }
+
+    .guessBox{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 10px;
+      align-items:end;
+    }
+    .guessBox input{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 16px;
+      outline: none;
+    }
+    .guessBox input::placeholder{ color: rgba(243,246,255,.45); font-weight: 700; }
+    .result{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      display:none;
+    }
+    .result b{ font-weight: 1000; }
+    .ok{ border-color: rgba(90,255,190,.22); background: rgba(90,255,190,.08); }
+    .bad{ border-color: rgba(255,90,90,.25); background: rgba(255,90,90,.10); }
+
+    @media (max-width: 700px){
+      .question{ font-size: 18px; }
+      .guessBox{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1><span class="dot"></span> Nem a Pato! — Trivia & Blefe</h1>
+        <div class="sub">
+          Use <b>Nova carta</b>. O palpite é livre. Outros podem desafiar com “Nem a Pato!”.
+          Aqui você pode <b>revelar a resposta</b> e (opcionalmente) testar “Nem a Pato!” com a regra: se o palpite for <b>alto demais</b>, o desafio vence.
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="pill">📄 Carta: <b id="cardNumber">—</b></span>
+        <span class="pill">🃏 Restantes: <b id="remaining">—</b></span>
+        <span class="pill">🎯 Modo: <b id="modeLabel">Normal</b></span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div id="card3d" class="card3d">
+        <div class="face front">
+          <div class="meta">
+            <span class="pill">🔀 Sem repetir no ciclo</span>
+            <label class="pill" title="Dobra a resposta para a rodada (modo opcional estilo ‘Dobrei’)">
+              <input id="dobreiToggle" type="checkbox" />
+              Dobrei (×2)
+            </label>
+            <label class="pill" title="Tenta acertar exatamente (modo opcional estilo ‘Na Mosca’)">
+              <input id="moscaToggle" type="checkbox" />
+              Na Mosca
+            </label>
+          </div>
+
+          <div class="qBox">
+            <div class="qTitle">
+              <span id="category" class="category">—</span>
+              <span class="mini" id="unit">—</span>
+            </div>
+            <p id="question" class="question">Clique em “Nova carta”.</p>
+
+            <div class="guessBox">
+              <div>
+                <div class="mini">Seu palpite (opcional, pra testar o desafio):</div>
+                <input id="guessInput" inputmode="decimal" placeholder="Ex.: 3500, 8.849, 2.1e12..." />
+              </div>
+              <div>
+                <button class="good" id="testBtn">Testar “Nem a Pato!”</button>
+              </div>
+            </div>
+
+            <div id="result" class="result"></div>
+
+            <div id="answerBox" class="answer">
+              <div><strong>Resposta:</strong> <span class="answerVal" id="answerVal">—</span></div>
+              <div class="mini" id="answerNote" style="margin-top:6px; opacity:.9;"></div>
+            </div>
+
+            <div class="controls">
+              <button id="nextBtn">Nova carta</button>
+              <button id="revealBtn">Revelar resposta</button>
+              <button class="danger" id="resetBtn">Reiniciar baralho</button>
+            </div>
+
+            <div class="hint">
+              Como usar na mesa: alguém chuta um número. Se outro jogador achar que o chute foi alto demais,
+              ele grita <b>“Nem a Pato!”</b>. Aqui, o botão “Testar” apenas simula: se o palpite estiver acima da resposta, aparece “Nem a Pato!”.
+              (A pontuação/“patos” você controla fora ou adapta depois.)
+            </div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="backMark">
+            <div class="big">Nem a Pato!</div>
+            <div class="small">
+              80 cartas originais • trivia + blefe • sem repetir no ciclo<br/>
+              Clique em <b>Nova carta</b> pra virar a rodada.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ======= CARTAS (80) — A, B, C mantidas; D e E ajustadas =======
+  // Cada carta: { id, cat, q, a, unit, note }
+  const CARDS = [
+    // A) História & Datas (1–12)
+    {id:1,  cat:"História", q:"Em que ano começou a Segunda Guerra Mundial?", a:1939, unit:"Ano", note:""},
+    {id:2,  cat:"História", q:"Em que ano foi a Proclamação da República no Brasil?", a:1889, unit:"Ano", note:""},
+    {id:3,  cat:"História", q:"Em que ano o homem pisou na Lua?", a:1969, unit:"Ano", note:""},
+    {id:4,  cat:"História", q:"Em que ano caiu o Muro de Berlim?", a:1989, unit:"Ano", note:""},
+    {id:5,  cat:"História", q:"Em que ano foi a Independência do Brasil?", a:1822, unit:"Ano", note:""},
+    {id:6,  cat:"História", q:"Em que ano terminou a Primeira Guerra Mundial?", a:1918, unit:"Ano", note:""},
+    {id:7,  cat:"História", q:"Em que ano foi abolida a escravidão no Brasil (Lei Áurea)?", a:1888, unit:"Ano", note:""},
+    {id:8,  cat:"História", q:"Em que ano começou a Revolução Francesa?", a:1789, unit:"Ano", note:""},
+    {id:9,  cat:"História", q:"Em que ano o Titanic afundou?", a:1912, unit:"Ano", note:""},
+    {id:10, cat:"História", q:"Em que ano a internet (WWW) foi publicamente disponibilizada?", a:1991, unit:"Ano", note:""},
+    {id:11, cat:"História", q:"Em que ano a ONU foi fundada?", a:1945, unit:"Ano", note:""},
+    {id:12, cat:"História", q:"Em que ano o Brasil ganhou a Copa de 2002?", a:2002, unit:"Ano", note:""},
+
+    // B) Geografia & Distâncias (13–26)
+    {id:13, cat:"Geografia", q:"Distância aproximada da Terra à Lua (km)?", a:384400, unit:"km", note:"Aproximação"},
+    {id:14, cat:"Geografia", q:"Comprimento do rio Amazonas (km, aprox.)?", a:6400, unit:"km", note:"Aproximação"},
+    {id:15, cat:"Geografia", q:"Altura do Monte Everest (m)?", a:8849, unit:"m", note:""},
+    {id:16, cat:"Geografia", q:"Profundidade máxima do oceano (Fossa das Marianas, m, aprox.)?", a:11000, unit:"m", note:"Aproximação"},
+    {id:17, cat:"Geografia", q:"Área do Brasil (km², aprox.)?", a:8500000, unit:"km²", note:"Aproximação"},
+    {id:18, cat:"Geografia", q:"Circunferência da Terra (km, aprox.)?", a:40075, unit:"km", note:""},
+    {id:19, cat:"Geografia", q:"Distância Goiânia–Brasília (km, aprox. por estrada)?", a:210, unit:"km", note:"Aproximação"},
+    {id:20, cat:"Geografia", q:"Distância São Paulo–Rio (km, aprox. por estrada)?", a:430, unit:"km", note:"Aproximação"},
+    {id:21, cat:"Geografia", q:"Largura máxima do Brasil (leste-oeste, km aprox.)?", a:4300, unit:"km", note:"Aproximação"},
+    {id:22, cat:"Geografia", q:"Maior ponte do mundo (Danyang–Kunshan, km aprox.)?", a:164, unit:"km", note:"Aproximação"},
+    {id:23, cat:"Geografia", q:"Quantos fusos horários o Brasil tem atualmente?", a:4, unit:"Quantidade", note:""},
+    {id:24, cat:"Geografia", q:"Quantos países fazem fronteira com o Brasil?", a:10, unit:"Quantidade", note:""},
+    {id:25, cat:"Geografia", q:"Número de estados do Brasil?", a:26, unit:"Quantidade", note:""},
+    {id:26, cat:"Geografia", q:"Número de continentes (modelo mais comum)?", a:7, unit:"Quantidade", note:""},
+
+    // C) Ciência & Natureza (27–40)
+    {id:27, cat:"Ciência", q:"Velocidade da luz (km/s, aprox.)?", a:300000, unit:"km/s", note:"Aproximação"},
+    {id:28, cat:"Ciência", q:"Temperatura de ebulição da água (°C ao nível do mar)?", a:100, unit:"°C", note:""},
+    {id:29, cat:"Ciência", q:"Quantos ossos tem um adulto, em média?", a:206, unit:"Quantidade", note:""},
+    {id:30, cat:"Ciência", q:"Quantos dentes tem um adulto normalmente?", a:32, unit:"Quantidade", note:""},
+    {id:31, cat:"Ciência", q:"Tempo médio de gestação humana (dias)?", a:280, unit:"Dias", note:"Aproximação"},
+    {id:32, cat:"Ciência", q:"Idade aproximada da Terra (anos)?", a:4500000000, unit:"Anos", note:"Aproximação"},
+    {id:33, cat:"Ciência", q:"Quantos planetas tem o Sistema Solar?", a:8, unit:"Quantidade", note:""},
+    {id:34, cat:"Ciência", q:"A baleia-azul chega a quantas toneladas (aprox.)?", a:150, unit:"t", note:"Aproximação"},
+    {id:35, cat:"Ciência", q:"Coração humano bate quantas vezes por dia (média)?", a:100000, unit:"Batimentos/dia", note:"Aproximação"},
+    {id:36, cat:"Ciência", q:"Quantos litros de sangue tem um adulto (média)?", a:5, unit:"L", note:"Aproximação"},
+    {id:37, cat:"Ciência", q:"Altura média de uma girafa (m)?", a:5.5, unit:"m", note:"Aproximação"},
+    {id:38, cat:"Ciência", q:"Quantas espécies de aves existem no mundo (aprox.)?", a:10000, unit:"Quantidade", note:"Aproximação"},
+    {id:39, cat:"Ciência", q:"Quantos segundos tem um dia?", a:86400, unit:"Segundos", note:""},
+    {id:40, cat:"Ciência", q:"Quantos minutos tem uma semana?", a:10080, unit:"Minutos", note:""},
+
+    // D) Brasil & Mundo em números (dificultado) — 41 a 55
+    {id:41, cat:"Mundo em números", q:"População da cidade de São Paulo (aprox.)?", a:11400000, unit:"Pessoas", note:"Aproximação"},
+    {id:42, cat:"Mundo em números", q:"PIB do Brasil em dólares (aprox.)?", a:2100000000000, unit:"US$", note:"Aproximação"},
+    {id:43, cat:"Mundo em números", q:"Quantos municípios existem no Brasil?", a:5570, unit:"Quantidade", note:""},
+    {id:44, cat:"Mundo em números", q:"Quantos satélites artificiais orbitam a Terra atualmente (aprox.)?", a:9000, unit:"Quantidade", note:"Aproximação"},
+    {id:45, cat:"Mundo em números", q:"Quantos voos comerciais acontecem por dia no mundo (aprox.)?", a:100000, unit:"Voos/dia", note:"Aproximação"},
+    {id:46, cat:"Mundo em números", q:"Quantos anos-luz a Via Láctea tem de diâmetro (aprox.)?", a:100000, unit:"Anos-luz", note:"Aproximação"},
+    {id:47, cat:"Mundo em números", q:"Quantos litros de água uma pessoa consome por ano no Brasil (média)?", a:36000, unit:"L/ano", note:"Estimativa"},
+    {id:48, cat:"Mundo em números", q:"Quantos itens (livros/arquivos) a Biblioteca do Congresso dos EUA possui (aprox.)?", a:170000000, unit:"Itens", note:"Aproximação"},
+    {id:49, cat:"Mundo em números", q:"Quantos habitantes tem a cidade de Goiânia (aprox.)?", a:1550000, unit:"Pessoas", note:"Aproximação"},
+    {id:50, cat:"Mundo em números", q:"Quantos aviões comerciais existem em operação no mundo (aprox.)?", a:25000, unit:"Aeronaves", note:"Aproximação"},
+    {id:51, cat:"Mundo em números", q:"Há quantos anos o Homo sapiens existe (aprox.)?", a:300000, unit:"Anos", note:"Aproximação"},
+    {id:52, cat:"Mundo em números", q:"Quantos litros de sangue o coração humano bombeia por dia (aprox.)?", a:7200, unit:"L/dia", note:"Aproximação"},
+    {id:53, cat:"Mundo em números", q:"Quantos prédios existem na cidade de Nova York (aprox.)?", a:1100000, unit:"Prédios", note:"Aproximação"},
+    {id:54, cat:"Mundo em números", q:"Quantos GB um smartphone médio consome por ano (média)?", a:120, unit:"GB/ano", note:"Estimativa"},
+    {id:55, cat:"Mundo em números", q:"Quantos quilômetros um carro roda em média por ano no Brasil?", a:13000, unit:"km/ano", note:"Estimativa"},
+
+    // E) Cotidiano & “pega blefe” (números mais cabulosos) — 56 a 80
+    {id:56, cat:"Cotidiano", q:"Quantos grãos de arroz existem em 1 kg (aprox.)?", a:50000, unit:"Grãos", note:"Aproximação"},
+    {id:57, cat:"Cotidiano", q:"Quantos segundos uma pessoa passa piscando por dia (aprox.)?", a:1200, unit:"Segundos/dia", note:"Estimativa"},
+    {id:58, cat:"Cotidiano", q:"Quantos copos de café um brasileiro consome por ano (aprox.)?", a:800, unit:"Copos/ano", note:"Estimativa"},
+    {id:59, cat:"Cotidiano", q:"Quantos litros de água são gastos para produzir 1 kg de carne bovina (aprox.)?", a:15000, unit:"Litros", note:"Aproximação"},
+    {id:60, cat:"Cotidiano", q:"Quantos emails uma pessoa recebe por ano (média)?", a:4000, unit:"Emails/ano", note:"Estimativa"},
+    {id:61, cat:"Cotidiano", q:"Quantos cliques/toques um usuário médio faz por dia no celular (aprox.)?", a:2600, unit:"Toques/dia", note:"Estimativa"},
+    {id:62, cat:"Cotidiano", q:"Quantos metros de fios elétricos existem numa casa média (aprox.)?", a:300, unit:"m", note:"Estimativa"},
+    {id:63, cat:"Cotidiano", q:"Quantos segundos uma pessoa passa olhando para telas por dia (aprox.)?", a:18000, unit:"Segundos/dia", note:"Estimativa"},
+    {id:64, cat:"Cotidiano", q:"Quantos batimentos cardíacos uma pessoa tem em 1 ano (aprox.)?", a:36500000, unit:"Batimentos/ano", note:"Aproximação"},
+    {id:65, cat:"Cotidiano", q:"Quantos litros de ar uma pessoa respira por dia (aprox.)?", a:11000, unit:"L/dia", note:"Aproximação"},
+    {id:66, cat:"Cotidiano", q:"Quantos pelos tem o corpo humano (aprox.)?", a:5000000, unit:"Pelos", note:"Aproximação"},
+    {id:67, cat:"Cotidiano", q:"Quantos litros de saliva uma pessoa produz por ano (aprox.)?", a:500, unit:"L/ano", note:"Estimativa"},
+    {id:68, cat:"Cotidiano", q:"Quantos passos uma pessoa dá em um ano (média)?", a:3000000, unit:"Passos/ano", note:"Estimativa"},
+    {id:69, cat:"Cotidiano", q:"Quantos neurônios existem no cérebro humano (aprox.)?", a:86000000000, unit:"Neurônios", note:"Aproximação"},
+    {id:70, cat:"Cotidiano", q:"Quantos litros de água são usados em um banho de 10 minutos (aprox.)?", a:120, unit:"Litros", note:"Estimativa"},
+    {id:71, cat:"Cotidiano", q:"Quantos arquivos digitais uma pessoa comum possui (fotos, docs, vídeos)?", a:10000, unit:"Arquivos", note:"Estimativa"},
+    {id:72, cat:"Cotidiano", q:"Quantos kg de lixo uma pessoa produz por ano no Brasil (aprox.)?", a:380, unit:"kg/ano", note:"Estimativa"},
+    {id:73, cat:"Cotidiano", q:"Quantos emails de spam são enviados por dia no mundo (aprox.)?", a:160000000000, unit:"Spam/dia", note:"Aproximação"},
+    {id:74, cat:"Cotidiano", q:"Quantos segundos uma pessoa passa decidindo o que comer por dia (aprox.)?", a:1500, unit:"Segundos/dia", note:"Estimativa"},
+    {id:75, cat:"Cotidiano", q:"Quantos litros de combustível um carro consome em 1 ano (média)?", a:1000, unit:"Litros/ano", note:"Estimativa"},
+    {id:76, cat:"Cotidiano", q:"Quantos km um avião comercial percorre em um voo médio (aprox.)?", a:2500, unit:"km", note:"Aproximação"},
+    {id:77, cat:"Cotidiano", q:"Quantos pixels tem uma foto de celular de 12 MP?", a:12000000, unit:"Pixels", note:""},
+    {id:78, cat:"Cotidiano", q:"Quantos litros de água são usados para produzir uma calça jeans (aprox.)?", a:7500, unit:"Litros", note:"Aproximação"},
+    {id:79, cat:"Cotidiano", q:"Quantos segundos uma pessoa passa reclamando por semana (estimativa)?", a:900, unit:"Segundos/semana", note:"Estimativa"},
+    {id:80, cat:"Cotidiano", q:"Quantos reais um brasileiro gasta por ano com comida fora de casa (média)?", a:3600, unit:"R$/ano", note:"Estimativa"},
+  ];
+
+  // ======= ELEMENTOS =======
+  const elCard3d = document.getElementById("card3d");
+  const elCardNumber = document.getElementById("cardNumber");
+  const elRemaining = document.getElementById("remaining");
+  const elModeLabel = document.getElementById("modeLabel");
+  const elCategory = document.getElementById("category");
+  const elUnit = document.getElementById("unit");
+  const elQuestion = document.getElementById("question");
+  const elAnswerBox = document.getElementById("answerBox");
+  const elAnswerVal = document.getElementById("answerVal");
+  const elAnswerNote = document.getElementById("answerNote");
+  const elGuess = document.getElementById("guessInput");
+  const elResult = document.getElementById("result");
+
+  const dobreiToggle = document.getElementById("dobreiToggle");
+  const moscaToggle  = document.getElementById("moscaToggle");
+
+  // ======= ESTADO =======
+  let shuffled = [];
+  let idx = 0;
+  let current = null;
+  let flippingLock = false;
+
+  // ======= UTIL =======
+  function fisherYates(arr){
+    const a = arr.slice();
+    for (let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function formatNumberSmart(n){
+    // Mantém decimais quando existem; usa separador pt-BR
+    const hasDecimal = Math.abs(n % 1) > 0;
+    const opts = hasDecimal ? { maximumFractionDigits: 4 } : {};
+    return new Intl.NumberFormat("pt-BR", opts).format(n);
+  }
+
+  function effectiveAnswer(){
+    if (!current) return null;
+    const base = current.a;
+    return dobreiToggle.checked ? base * 2 : base;
+  }
+
+  function updateModeLabel(){
+    const modes = [];
+    if (dobreiToggle.checked) modes.push("Dobrei");
+    if (moscaToggle.checked) modes.push("Na Mosca");
+    elModeLabel.textContent = modes.length ? modes.join(" + ") : "Normal";
+  }
+
+  function renderCard(){
+    if (!current) return;
+
+    elCategory.textContent = current.cat;
+    elUnit.textContent = current.unit ? `Unidade: ${current.unit}` : "";
+    elQuestion.textContent = current.q;
+
+    // Esconde resposta e resultado ao trocar
+    elAnswerBox.style.display = "none";
+    elResult.style.display = "none";
+    elResult.className = "result";
+    elGuess.value = "";
+
+    // meta
+    elCardNumber.textContent = String(idx);
+    elRemaining.textContent = String(shuffled.length - idx);
+
+    updateModeLabel();
+  }
+
+  function flipToNext(){
+    if (flippingLock) return;
+    flippingLock = true;
+
+    elCard3d.classList.add("flipping");
+
+    window.setTimeout(() => {
+      drawNextInternal();
+      renderCard();
+    }, 260);
+
+    window.setTimeout(() => {
+      elCard3d.classList.remove("flipping");
+      window.setTimeout(() => { flippingLock = false; }, 80);
+    }, 540);
+  }
+
+  function resetDeck(){
+    shuffled = fisherYates(CARDS);
+    idx = 0;
+    current = null;
+    drawNextInternal();
+    renderCard();
+  }
+
+  function drawNextInternal(){
+    if (idx >= shuffled.length){
+      shuffled = fisherYates(CARDS);
+      idx = 0;
+    }
+    current = shuffled[idx];
+    idx += 1;
+  }
+
+  function reveal(){
+    if (!current) return;
+    const ans = effectiveAnswer();
+    elAnswerVal.textContent = `${formatNumberSmart(ans)} ${current.unit || ""}`.trim();
+    const noteParts = [];
+    if (dobreiToggle.checked) noteParts.push("Aplicado: Dobrei (×2).");
+    if (current.note) noteParts.push(current.note);
+    elAnswerNote.textContent = noteParts.join(" ");
+    elAnswerBox.style.display = "block";
+  }
+
+  function parseGuess(raw){
+    // aceita "1.234", "1,234", "2.1e12"
+    const s = raw.trim();
+    if (!s) return null;
+    // Se tiver 'e' ou 'E', tenta direto
+    if (/[eE]/.test(s)){
+      const val = Number(s.replace(",", "."));
+      return Number.isFinite(val) ? val : null;
+    }
+    // pt-BR: milhar com . e decimal com ,
+    // remove espaços
+    let t = s.replace(/\s+/g, "");
+    // se tiver vírgula, assume vírgula decimal e remove pontos
+    if (t.includes(",")){
+      t = t.replace(/\./g, "").replace(",", ".");
+    } else {
+      // sem vírgula: pode ser "1234.56" ou "1.234" (milhar). Heurística:
+      // se houver mais de um ponto => remove tudo (milhar)
+      const dots = (t.match(/\./g) || []).length;
+      if (dots > 1) t = t.replace(/\./g, "");
+    }
+    const val = Number(t);
+    return Number.isFinite(val) ? val : null;
+  }
+
+  function testNemAPato(){
+    if (!current) return;
+    const g = parseGuess(elGuess.value);
+    if (g === null){
+      elResult.style.display = "block";
+      elResult.className = "result bad";
+      elResult.innerHTML = `⚠️ Digite um número válido para testar.`;
+      return;
+    }
+
+    const ans = effectiveAnswer();
+
+    // Regra de teste (simples): se palpite > resposta => "Nem a Pato!" (palpite alto demais)
+    const tooHigh = g > ans;
+
+    // Se Na Mosca: exige igual (ou quase igual para decimais)
+    let moscaOk = false;
+    if (moscaToggle.checked){
+      const tol = (Math.abs(ans) < 10) ? 0.01 : 0.001 * Math.abs(ans); // tolerância pequena
+      moscaOk = Math.abs(g - ans) <= tol;
+    }
+
+    elResult.style.display = "block";
+
+    if (moscaToggle.checked){
+      if (moscaOk){
+        elResult.className = "result ok";
+        elResult.innerHTML = `🎯 <b>Na Mosca!</b> Seu palpite ficou praticamente igual à resposta.`;
+      } else {
+        elResult.className = "result bad";
+        elResult.innerHTML = `❌ Não foi na mosca. (Ainda dá pra blefar na mesa 😄)`;
+      }
+      return;
+    }
+
+    if (tooHigh){
+      elResult.className = "result bad";
+      elResult.innerHTML = `🦆 <b>NEM A PATO!</b> Palpite alto demais (seu chute passou da resposta).`;
+    } else {
+      elResult.className = "result ok";
+      elResult.innerHTML = `✅ Seu palpite <b>não passou</b> da resposta (desafio “Nem a Pato!” perderia, nessa regra).`;
+    }
+  }
+
+  // ======= EVENTOS =======
+  document.getElementById("nextBtn").addEventListener("click", flipToNext);
+  document.getElementById("revealBtn").addEventListener("click", reveal);
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (flippingLock) return;
+    flippingLock = true;
+    elCard3d.classList.add("flipping");
+    window.setTimeout(() => { resetDeck(); }, 260);
+    window.setTimeout(() => {
+      elCard3d.classList.remove("flipping");
+      window.setTimeout(() => { flippingLock = false; }, 80);
+    }, 540);
+  });
+
+  document.getElementById("testBtn").addEventListener("click", testNemAPato);
+
+  dobreiToggle.addEventListener("change", () => {
+    updateModeLabel();
+    // Se resposta estiver aberta, atualiza
+    if (elAnswerBox.style.display === "block") reveal();
+  });
+  moscaToggle.addEventListener("change", () => {
+    updateModeLabel();
+    elResult.style.display = "none";
+  });
+
+  // ======= INICIALIZA =======
+  resetDeck();
+  updateModeLabel();
+</script>
+</body>
+</html>
